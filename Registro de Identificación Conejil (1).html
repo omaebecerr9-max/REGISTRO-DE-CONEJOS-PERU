@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Identificación Conejil</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#1e3a8a',
+            },
+            skybrand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(14, 165, 233, 0.65); }
+
+    /* Panel transition animation */
+    .tab-panel { display: none; animation: fadeInUp 0.28s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal animation */
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box { animation: scaleIn 0.22s ease-out; }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Tree connector styling */
+    .tree-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tree-card:hover { transform: translateY(-2px); }
+
+    /* Print optimization */
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+        z-index: 99999 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Printable Container (Hidden on screen) -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/60 z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Main App Shell -->
+  <div class="flex min-h-screen w-full">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-navy-900 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-skybrand-400 to-navy-700 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-paw text-white text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm leading-tight tracking-wide text-white">REGISTRO</h1>
+            <p class="text-[11px] font-semibold text-skybrand-400 tracking-wider">CONEJIL PRO</p>
+          </div>
+        </div>
+        <button class="lg:hidden text-slate-400 hover:text-white p-2" onclick="toggleSidebar(false)" aria-label="Cerrar menú">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-skybrand-500/20 text-skybrand-400 border border-skybrand-500/30">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Panel Principal</span>
+        </button>
+        <button data-tab="rabbits" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-id-card w-5 text-center"></i>
+          <span>Registro de Conejos</span>
+        </button>
+        <button data-tab="genealogy" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-sitemap w-5 text-center"></i>
+          <span>Genealogía y Cruces</span>
+        </button>
+        <button data-tab="reproduction" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-heart-pulse w-5 text-center"></i>
+          <span>Reproducción y Camadas</span>
+        </button>
+        <button data-tab="health" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-stethoscope w-5 text-center"></i>
+          <span>Salud y Veterinaria</span>
+        </button>
+        <button data-tab="feeding" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-bowl-food w-5 text-center"></i>
+          <span>Alimentación y Peso</span>
+        </button>
+        <button data-tab="calendar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+          <span>Calendario y Herramientas</span>
+        </button>
+      </nav>
+
+      <!-- Quick Storage Info Footer -->
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span><i class="fa-solid fa-database mr-1 text-skybrand-400"></i>LocalStorage</span>
+          <span id="sidebarRabbitCount" class="font-semibold text-white">0 reg.</span>
+        </div>
+        <button onclick="openRabbitModal()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-skybrand-500 to-navy-700 hover:from-skybrand-400 hover:to-blue-700 text-white text-sm font-semibold shadow-lg transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plus"></i> Nuevo Conejo
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-navy-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-navy-900 dark:text-white leading-tight">Panel Principal</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Sistema Integral de Registro de Identificación Conejil</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Global Quick Search -->
+          <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2 border border-transparent focus-within:border-skybrand-500 transition">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm mr-2"></i>
+            <input id="globalSearchInput" type="text" placeholder="Buscar nombre o código..." class="bg-transparent outline-none text-sm w-44 lg:w-56 text-slate-700 dark:text-slate-200" oninput="handleGlobalSearch(this.value)">
+          </div>
+
+          <!-- Alerts Badge Button -->
+          <button onclick="switchTab('dashboard')" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-skybrand-50 dark:hover:bg-slate-700 transition" title="Ver alertas">
+            <i class="fa-solid fa-bell"></i>
+            <span id="headerAlertBadge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Cambiar tema claro/oscuro">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Panels -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ==================== 1. DASHBOARD PANEL ==================== -->
+        <section id="panel-dashboard" class="tab-panel active space-y-6">
+          <!-- KPI Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Conejos</span>
+                <div class="w-9 h-9 rounded-xl bg-navy-700/10 dark:bg-skybrand-500/20 text-navy-700 dark:text-skybrand-400 flex items-center justify-center"><i class="fa-solid fa-paw"></i></div>
+              </div>
+              <p id="kpiTotal" class="text-3xl font-extrabold text-navy-900 dark:text-white">0</p>
+              <p id="kpiActiveSub" class="text-xs text-emerald-600 dark:text-emerald-400 mt-1 font-medium">0 activos</p>
+            </div>
+
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Machos / Hembras</span>
+                <div class="w-9 h-9 rounded-xl bg-skybrand-500/10 text-skybrand-500 flex items-center justify-center"><i class="fa-solid fa-venus-mars"></i></div>
+              </div>
+              <p id="kpiSex" class="text-3xl font-extrabold text-navy-900 dark:text-white">0 / 0</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ejemplares activos</p>
+            </div>
+
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Adultos / Gazapos</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+              </div>
+              <p id="kpiAge" class="text-3xl font-extrabold text-navy-900 dark:text-white">0 / 0</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gazapos &lt; 6 meses</p>
+            </div>
+
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nacimientos (30d)</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i class="fa-solid fa-baby-carriage"></i></div>
+              </div>
+              <p id="kpiBirths" class="text-3xl font-extrabold text-navy-900 dark:text-white">0</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gazapos registrados</p>
+            </div>
+
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Controles Vet.</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-syringe"></i></div>
+              </div>
+              <p id="kpiVet" class="text-3xl font-extrabold text-navy-900 dark:text-white">0</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Próximos 14 días</p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <h3 class="font-bold text-navy-900 dark:text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-chart-doughnut text-skybrand-500"></i> Distribución por Sexo y Estado
+              </h3>
+              <div class="h-64 relative">
+                <canvas id="sexStatusChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <h3 class="font-bold text-navy-900 dark:text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-skybrand-500"></i> Distribución por Razas
+              </h3>
+              <div class="h-64 relative">
+                <canvas id="breedChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts & Recent Activity Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Alerts -->
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Alertas y Pendientes
+                </h3>
+                <span id="alertCountText" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">0 alertas</span>
+              </div>
+              <div id="dashboardAlertsList" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Recent Activities / Audit Log -->
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-clock-rotate-left text-skybrand-500"></i> Actividades Recientes
+                </h3>
+                <button onclick="switchTab('calendar')" class="text-xs text-skybrand-600 dark:text-skybrand-400 hover:underline font-medium">Ver historial</button>
+              </div>
+              <div id="dashboardActivityList" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. REGISTRO DE CONEJOS PANEL ==================== -->
+        <section id="panel-rabbits" class="tab-panel space-y-5">
+          <!-- Filters & Action Toolbar -->
+          <div class="bg-white dark:bg-navy-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-navy-900 dark:text-white">Inventario de Conejos</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Administra fichas individuales, códigos únicos de 8 dígitos y estados.</p>
+              </div>
+              <button onclick="openRabbitModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-700 to-skybrand-500 hover:opacity-95 text-white font-semibold text-sm shadow flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-plus"></i> Registrar Conejo
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input id="rabbitSearch" type="text" placeholder="Buscar nombre o código..." oninput="renderRabbitsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:border-skybrand-500">
+              <select id="filterSex" onchange="renderRabbitsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:border-skybrand-500">
+                <option value="">Sexo: Todos</option>
+                <option value="Macho">Macho</option>
+                <option value="Hembra">Hembra</option>
+              </select>
+              <select id="filterAge" onchange="renderRabbitsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:border-skybrand-500">
+                <option value="">Edad: Todas</option>
+                <option value="Gazapo">Gazapo (&lt; 6 meses)</option>
+                <option value="Adulto">Adulto (&ge; 6 meses)</option>
+              </select>
+              <select id="filterBreed" onchange="renderRabbitsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:border-skybrand-500">
+                <option value="">Raza: Todas</option>
+              </select>
+              <select id="filterStatus" onchange="renderRabbitsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:border-skybrand-500">
+                <option value="">Estado: Todos</option>
+                <option value="Activo">Activo</option>
+                <option value="Vendido">Vendido</option>
+                <option value="Fallecido">Fallecido</option>
+                <option value="Dado en adopción">Dado en adopción</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Rabbits Table / Cards -->
+          <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3.5">Conejo</th>
+                    <th class="px-4 py-3.5">Código</th>
+                    <th class="px-4 py-3.5">Sexo / Edad</th>
+                    <th class="px-4 py-3.5">Raza / Color</th>
+                    <th class="px-4 py-3.5">Peso</th>
+                    <th class="px-4 py-3.5">Estado</th>
+                    <th class="px-4 py-3.5 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="rabbitsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+              </table>
+            </div>
+            <div id="rabbitsEmptyState" class="hidden p-10 text-center text-slate-400">
+              <i class="fa-solid fa-rabbit text-4xl mb-2 opacity-50"></i>
+              <p>No se encontraron conejos con los filtros aplicados.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. GENEALOGÍA Y CRUCES PANEL ==================== -->
+        <section id="panel-genealogy" class="tab-panel space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Pedigree Tree Viewer -->
+            <div class="lg:col-span-2 bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-bold text-navy-900 dark:text-white"><i class="fa-solid fa-sitemap text-skybrand-500 mr-2"></i>Árbol Genealógico</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Visualiza padres, abuelos, hermanos y descendientes.</p>
+                </div>
+                <select id="genealogySelect" onchange="renderGenealogyTree()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:border-skybrand-500 min-w-[220px]"></select>
+              </div>
+              <div id="genealogyTreeContainer" class="pt-2 overflow-x-auto"></div>
+            </div>
+
+            <!-- Inbreeding Checker -->
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+              <div>
+                <h3 class="text-lg font-bold text-navy-900 dark:text-white"><i class="fa-solid fa-shield-halved text-skybrand-500 mr-2"></i>Verificador de Consanguinidad</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Analiza posibles cruces antes de emparejar.</p>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Macho</label>
+                  <select id="checkMaleSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Hembra</label>
+                  <select id="checkFemaleSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></select>
+                </div>
+                <button onclick="runInbreedingCheckUI()" class="w-full py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white font-semibold text-sm transition">
+                  Analizar Parentesco
+                </button>
+              </div>
+              <div id="inbreedingResultBox" class="mt-4"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. REPRODUCCIÓN Y CAMADAS PANEL ==================== -->
+        <section id="panel-reproduction" class="tab-panel space-y-6">
+          <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-navy-900 dark:text-white"><i class="fa-solid fa-heart-pulse text-skybrand-500 mr-2"></i>Emparejamientos y Camadas</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Calcula automáticamente la fecha estimada de parto (+31 días) y registra gazapos.</p>
+            </div>
+            <button onclick="openMatingModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-700 to-skybrand-500 text-white font-semibold text-sm shadow flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Registrar Emparejamiento
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3.5">Pareja (Macho × Hembra)</th>
+                    <th class="px-4 py-3.5">Fecha Monta</th>
+                    <th class="px-4 py-3.5">Parto Estimado</th>
+                    <th class="px-4 py-3.5">Estado</th>
+                    <th class="px-4 py-3.5">Camada</th>
+                    <th class="px-4 py-3.5 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="reproductionTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. SALUD Y VETERINARIA PANEL ==================== -->
+        <section id="panel-health" class="tab-panel space-y-6">
+          <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-navy-900 dark:text-white"><i class="fa-solid fa-stethoscope text-skybrand-500 mr-2"></i>Salud y Control Veterinario</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Vacunas, desparasitaciones, tratamientos y alertas de próximos controles.</p>
+            </div>
+            <button onclick="openHealthModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-700 to-skybrand-500 text-white font-semibold text-sm shadow flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Nuevo Registro Médico
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3.5">Conejo</th>
+                    <th class="px-4 py-3.5">Tipo</th>
+                    <th class="px-4 py-3.5">Medicamento / Dosis</th>
+                    <th class="px-4 py-3.5">Fecha</th>
+                    <th class="px-4 py-3.5">Próximo Control</th>
+                    <th class="px-4 py-3.5 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="healthTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. ALIMENTACIÓN Y PESO PANEL ==================== -->
+        <section id="panel-feeding" class="tab-panel space-y-6">
+          <!-- Feed Inventory -->
+          <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-navy-900 dark:text-white"><i class="fa-solid fa-bowl-food text-skybrand-500 mr-2"></i>Inventario de Alimentos</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Control de stock, registro de consumo automático y alertas de mínimo.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="openFeedModal()" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white font-semibold text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-plus"></i> Agregar Alimento
+                </button>
+              </div>
+            </div>
+            <div id="feedInventoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Weight Growth Tracker -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+              <h3 class="text-lg font-bold text-navy-900 dark:text-white"><i class="fa-solid fa-weight-scale text-skybrand-500 mr-2"></i>Registrar Peso</h3>
+              <form id="weightForm" onsubmit="saveWeightRecord(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Conejo</label>
+                  <select id="weightRabbitSelect" required onchange="renderWeightChart()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Peso (kg)</label>
+                    <input id="weightValueInput" type="number" step="0.01" min="0.05" required placeholder="Ej. 2.45" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Fecha</label>
+                    <input id="weightDateInput" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-semibold text-sm transition">
+                  Guardar Registro de Peso
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <h3 class="text-lg font-bold text-navy-900 dark:text-white mb-4">Curva de Crecimiento</h3>
+              <div class="h-64 relative">
+                <canvas id="weightGrowthChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. CALENDARIO Y HERRAMIENTAS PANEL ==================== -->
+        <section id="panel-calendar" class="tab-panel space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Monthly Calendar -->
+            <div class="lg:col-span-2 bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-calendar-days text-skybrand-500"></i> <span id="calendarMonthLabel">Calendario</span>
+                </h3>
+                <div class="flex gap-2">
+                  <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+              </div>
+              <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+              <div class="flex flex-wrap gap-3 text-xs pt-2 text-slate-500 dark:text-slate-400">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Parto estimado</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Control Vet.</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-skybrand-500"></span> Recordatorio</span>
+              </div>
+            </div>
+
+            <!-- Reminders & Backup Tools -->
+            <div class="space-y-6">
+              <!-- Quick Reminders -->
+              <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                <h3 class="font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-list-check text-skybrand-500"></i> Recordatorios Rápidos
+                </h3>
+                <form onsubmit="addReminder(event)" class="space-y-2">
+                  <input id="reminderText" type="text" required placeholder="Ej. Limpiar jaulas del sector A" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                  <div class="flex gap-2">
+                    <input id="reminderDate" type="date" required class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold">Añadir</button>
+                  </div>
+                </form>
+                <div id="remindersList" class="space-y-2 max-h-48 overflow-y-auto pt-1"></div>
+              </div>
+
+              <!-- Export / Import / Print Tools -->
+              <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                <h3 class="font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-toolbox text-skybrand-500"></i> Herramientas y Respaldo
+                </h3>
+                <div class="grid grid-cols-1 gap-2">
+                  <button onclick="exportCSV()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-csv"></i> Exportar Conejos a CSV (Excel)
+                  </button>
+                  <button onclick="exportJSON()" class="w-full py-2.5 px-3 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> Exportar Copia JSON Completa
+                  </button>
+                  <label class="w-full py-2.5 px-3 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i> Importar Copia JSON
+                    <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+                  </label>
+                  <button onclick="printStatisticalReport()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-print"></i> Imprimir Reporte Estadístico
+                  </button>
+                  <button onclick="resetAllDataPrompt()" class="w-full py-2 px-3 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 text-xs font-semibold">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Vaciar / Restablecer Todos los Datos
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audit Log Table -->
+          <div class="bg-white dark:bg-navy-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <h3 class="font-bold text-navy-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-skybrand-500"></i> Historial de Modificaciones (Auditoría)
+            </h3>
+            <div class="overflow-x-auto max-h-64 overflow-y-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th class="px-3 py-2">Fecha y Hora</th>
+                    <th class="px-3 py-2">Acción</th>
+                    <th class="px-3 py-2">Detalle</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Create / Edit Rabbit -->
+  <div id="rabbitModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 id="rabbitModalTitle" class="text-lg font-bold text-navy-900 dark:text-white">Registrar Nuevo Conejo</h3>
+        <button onclick="closeModal('rabbitModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form id="rabbitForm" onsubmit="saveRabbit(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="rabbitId">
+        <div class="flex flex-col sm:flex-row gap-4 items-center">
+          <div class="relative w-24 h-24 rounded-2xl bg-slate-100 dark:bg-slate-700 border-2 border-dashed border-skybrand-400 overflow-hidden flex-shrink-0 flex items-center justify-center">
+            <img id="rabbitPhotoPreview" src="" alt="Vista previa" class="w-full h-full object-cover hidden">
+            <i id="rabbitPhotoPlaceholder" class="fa-solid fa-camera text-2xl text-slate-400"></i>
+          </div>
+          <div class="flex-1 w-full space-y-2">
+            <label class="block text-xs font-semibold">Fotografía (subir archivo o usar avatar)</label>
+            <input type="file" id="rabbitPhotoFile" accept="image/*" onchange="handlePhotoUpload(event)" class="text-xs w-full text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-skybrand-500/10 file:text-skybrand-600 dark:file:text-skybrand-400 file:font-semibold">
+            <input type="text" id="rabbitPhotoData" placeholder="O pega una URL de imagen (opcional)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nombres *</label>
+            <input id="rabbitFirstName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Apellidos *</label>
+            <input id="rabbitLastName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Código Único (8 dígitos) *</label>
+            <div class="flex gap-2">
+              <input id="rabbitCode" type="text" maxlength="8" pattern="\d{8}" required class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+              <button type="button" onclick="generateAndSetUniqueCode()" class="px-3 py-2 rounded-xl bg-skybrand-500/15 text-skybrand-600 dark:text-skybrand-400 text-xs font-semibold hover:bg-skybrand-500/25">Generar</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Sexo *</label>
+            <select id="rabbitSex" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+              <option value="Macho">Macho</option>
+              <option value="Hembra">Hembra</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Fecha de Nacimiento *</label>
+            <input id="rabbitBirthDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Peso Actual (kg) *</label>
+            <input id="rabbitWeight" type="number" step="0.01" min="0.05" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Raza *</label>
+            <input id="rabbitBreed" type="text" required placeholder="Ej. Nueva Zelanda, Rex, California" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Color *</label>
+            <input id="rabbitColor" type="text" required placeholder="Ej. Blanco, Negro, Arlequín" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Estado *</label>
+            <select id="rabbitStatus" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+              <option value="Activo">Activo</option>
+              <option value="Vendido">Vendido</option>
+              <option value="Fallecido">Fallecido</option>
+              <option value="Dado en adopción">Dado en adopción</option>
+            </select>
+          </div>
+          <div></div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Padre (registrado o manual)</label>
+            <select id="rabbitFatherSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm mb-1.5"></select>
+            <input id="rabbitFatherManual" type="text" placeholder="Nombre manual si no está registrado" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Madre (registrada o manual)</label>
+            <select id="rabbitMotherSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm mb-1.5"></select>
+            <input id="rabbitMotherManual" type="text" placeholder="Nombre manual si no está registrada" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Observaciones</label>
+          <textarea id="rabbitNotes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+          <button type="button" onclick="closeModal('rabbitModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-medium">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold shadow">Guardar Ficha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Rabbit Detail View -->
+  <div id="rabbitDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-navy-900 dark:text-white">Ficha Individual del Conejo</h3>
+        <button onclick="closeModal('rabbitDetailModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="rabbitDetailBody" class="p-5 overflow-y-auto space-y-4"></div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2">
+        <button id="printRabbitBtn" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-print"></i> Imprimir Ficha</button>
+        <button onclick="closeModal('rabbitDetailModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-medium">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mating Registration -->
+  <div id="matingModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-navy-900 dark:text-white">Registrar Emparejamiento</h3>
+        <button onclick="closeModal('matingModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveMating(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Macho Activo *</label>
+            <select id="matingMale" required onchange="previewMatingInbreeding()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Hembra Activa *</label>
+            <select id="matingFemale" required onchange="previewMatingInbreeding()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></select>
+          </div>
+        </div>
+        <div id="matingInbreedingAlert"></div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Fecha de Monta *</label>
+          <input id="matingDate" type="date" required onchange="updateExpectedBirth()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+        </div>
+        <div class="p-3 rounded-xl bg-skybrand-50 dark:bg-skybrand-900/20 border border-skybrand-200 dark:border-skybrand-800 text-sm">
+          Fecha estimada de parto (+31 días): <strong id="expectedBirthPreview" class="text-skybrand-600 dark:text-skybrand-400">-</strong>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('matingModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold">Guardar Emparejamiento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register Litter -->
+  <div id="litterModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-navy-900 dark:text-white">Registrar Nacimiento de Camada</h3>
+        <button onclick="closeModal('litterModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveLitter(event)" class="p-5 space-y-4">
+        <input type="hidden" id="litterMatingId">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Fecha real de nacimiento *</label>
+          <input id="litterDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Total Nacidos *</label>
+            <input id="litterTotal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Vivos *</label>
+            <input id="litterAlive" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Machos *</label>
+            <input id="litterMales" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Hembras *</label>
+            <input id="litterFemales" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="autoCreateKits" type="checkbox" checked class="rounded text-skybrand-500">
+          Registrar gazapos vivos automáticamente en el inventario (asociando padres)
+        </label>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('litterModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Guardar Camada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Health Record -->
+  <div id="healthModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-navy-900 dark:text-white">Nuevo Registro Veterinario</h3>
+        <button onclick="closeModal('healthModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveHealthRecord(event)" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Conejo *</label>
+          <select id="healthRabbit" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tipo *</label>
+          <select id="healthType" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+            <option value="Vacuna">Vacuna</option>
+            <option value="Desparasitación">Desparasitación</option>
+            <option value="Enfermedad">Enfermedad</option>
+            <option value="Tratamiento">Tratamiento</option>
+            <option value="Consulta">Consulta</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Medicamento / Detalle y Dosis *</label>
+          <input id="healthMedication" type="text" required placeholder="Ej. Ivermectina 0.1ml subcutánea" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Fecha *</label>
+            <input id="healthDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Próximo Control</label>
+            <input id="healthNextDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('healthModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Feed Inventory -->
+  <div id="feedModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-navy-900 dark:text-white">Agregar Alimento</h3>
+        <button onclick="closeModal('feedModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="saveFeed(event)" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nombre *</label>
+          <input id="feedName" type="text" required placeholder="Ej. Heno de Alfalfa Premium" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tipo *</label>
+          <select id="feedType" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+            <option value="Heno">Heno</option>
+            <option value="Pellet / Concentrado">Pellet / Concentrado</option>
+            <option value="Verdura / Fresco">Verdura / Fresco</option>
+            <option value="Suplemento">Suplemento</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Cantidad (kg) *</label>
+            <input id="feedQty" type="number" step="0.1" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Mínimo Alerta (kg) *</label>
+            <input id="feedMin" type="number" step="0.1" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('feedModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (no window.confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h4 id="confirmTitle" class="font-bold text-navy-900 dark:text-white">Confirmar acción</h4>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm">Cancelar</button>
+        <button id="confirmAcceptBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'conejil_pro_data_v2_empty';
+    const THEME_KEY = 'conejil_pro_theme';
+
+    let appState = null;
+    let charts = { sexStatus: null, breed: null, weight: null };
+    let calendarDate = new Date();
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function addDaysISO(dateStr, days) {
+      const d = new Date(dateStr + 'T12:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getEmptyData() {
+      return {
+        rabbits: [],
+        matings: [],
+        health: [],
+        feed: [],
+        weights: [],
+        reminders: [],
+        audit: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+        } else {
+          appState = getEmptyData();
+          saveState();
+        }
+      } catch (e) {
+        appState = getEmptyData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function logAudit(action, detail) {
+      appState.audit.unshift({ ts: new Date().toISOString(), action, detail });
+      if (appState.audit.length > 120) appState.audit.pop();
+      saveState();
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-navy-700 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function openConfirm(title, message, onAccept) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const btn = document.getElementById('confirmAcceptBtn');
+      btn.onclick = () => {
+        closeModal('confirmModal');
+        onAccept();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + tabName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-skybrand-500/20 text-skybrand-400 border border-skybrand-500/30';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white';
+        }
+      });
+
+      const titles = {
+        dashboard: 'Panel Principal',
+        rabbits: 'Registro de Conejos',
+        genealogy: 'Genealogía y Cruces',
+        reproduction: 'Reproducción y Camadas',
+        health: 'Salud y Veterinaria',
+        feeding: 'Alimentación y Peso',
+        calendar: 'Calendario y Herramientas'
+      };
+      document.getElementById('pageTitle').textContent = titles[tabName] || 'Panel';
+      toggleSidebar(false);
+      refreshAllViews();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      renderDashboardCharts();
+      renderWeightChart();
+    }
+
+    function applySavedTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+      }
+    }
+
+    // ==================== DOMAIN HELPERS ====================
+    function calculateAgeObj(birthDateStr) {
+      if (!birthDateStr) return { years: 0, months: 0, days: 0, totalMonths: 0, text: 'N/A', isGazapo: false };
+      const birth = new Date(birthDateStr + 'T12:00:00');
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+      if (days < 0) {
+        months -= 1;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      if (years < 0) return { years: 0, months: 0, days: 0, totalMonths: 0, text: '0 d', isGazapo: true };
+      const totalMonths = years * 12 + months;
+      let parts = [];
+      if (years > 0) parts.push(`${years}a`);
+      if (months > 0) parts.push(`${months}m`);
+      parts.push(`${days}d`);
+      return { years, months, days, totalMonths, text: parts.join(' '), isGazapo: totalMonths < 6 };
+    }
+
+    function getRabbitById(id) {
+      return appState.rabbits.find(r => r.id === id) || null;
+    }
+
+    function rabbitFullName(r) {
+      return r ? `${r.firstName} ${r.lastName}`.trim() : 'Desconocido';
+    }
+
+    function generateUnique8DigitCode() {
+      let code;
+      do {
+        code = String(Math.floor(10000000 + Math.random() * 90000000));
+      } while (appState.rabbits.some(r => r.code === code));
+      return code;
+    }
+
+    function generateAndSetUniqueCode() {
+      document.getElementById('rabbitCode').value = generateUnique8DigitCode();
+    }
+
+    function avatarHtml(r, sizeClass = 'w-10 h-10') {
+      if (r.photo) {
+        return `<img src="${r.photo}" alt="${rabbitFullName(r)}" class="${sizeClass} rounded-xl object-cover border border-slate-200 dark:border-slate-700" onerror="this.style.display='none'">`;
+      }
+      const bg = r.sex === 'Macho' ? 'bg-skybrand-500/15 text-skybrand-600 dark:text-skybrand-400' : 'bg-pink-500/15 text-pink-600 dark:text-pink-400';
+      return `<div class="${sizeClass} rounded-xl ${bg} flex items-center justify-center font-bold text-sm flex-shrink-0">${(r.firstName || 'C')[0].toUpperCase()}</div>`;
+    }
+
+    function handleGlobalSearch(val) {
+      document.getElementById('rabbitSearch').value = val;
+      if (val.trim().length > 0 && !document.getElementById('panel-rabbits').classList.contains('active')) {
+        switchTab('rabbits');
+      } else {
+        renderRabbitsTable();
+      }
+    }
+
+    // ==================== INBREEDING ANALYSIS ====================
+    function getAncestorsSet(rabbitId, maxDepth = 2, currentDepth = 0, result = {}) {
+      if (!rabbitId || currentDepth >= maxDepth) return result;
+      const r = getRabbitById(rabbitId);
+      if (!r) return result;
+      if (r.fatherId) {
+        result[r.fatherId] = `Nivel ${currentDepth + 1}`;
+        getAncestorsSet(r.fatherId, maxDepth, currentDepth + 1, result);
+      }
+      if (r.motherId) {
+        result[r.motherId] = `Nivel ${currentDepth + 1}`;
+        getAncestorsSet(r.motherId, maxDepth, currentDepth + 1, result);
+      }
+      return result;
+    }
+
+    function checkInbreeding(maleId, femaleId) {
+      if (!maleId || !femaleId) return { risk: 'none', msg: 'Selecciona ambos ejemplares.' };
+      if (maleId === femaleId) return { risk: 'high', msg: 'No se puede cruzar un conejo consigo mismo.' };
+      const male = getRabbitById(maleId);
+      const female = getRabbitById(femaleId);
+      if (!male || !female) return { risk: 'none', msg: '' };
+
+      // Direct parent/child
+      if (male.fatherId === female.id || male.motherId === female.id || female.fatherId === male.id || female.motherId === male.id) {
+        return { risk: 'high', msg: '⚠️ ALERTA CRÍTICA: Relación directa Padre/Hija o Madre/Hijo.' };
+      }
+      // Full or half siblings
+      if ((male.fatherId && male.fatherId === female.fatherId) || (male.motherId && male.motherId === female.motherId)) {
+        const both = (male.fatherId && male.fatherId === female.fatherId) && (male.motherId && male.motherId === female.motherId);
+        return { risk: 'high', msg: both ? '⚠️ ALERTA CRÍTICA: Son hermanos completos (mismo padre y madre).' : '⚠️ ALERTA ALTA: Son medios hermanos (comparten un progenitor).' };
+      }
+      // Common ancestors (grandparents)
+      const maleAnc = getAncestorsSet(male.id, 2);
+      const femaleAnc = getAncestorsSet(female.id, 2);
+      const common = Object.keys(maleAnc).filter(id => femaleAnc[id]);
+      if (common.length > 0 || maleAnc[female.id] || femaleAnc[male.id]) {
+        return { risk: 'medium', msg: '⚠️ ADVERTENCIA: Comparten ancestros cercanos (abuelos/nietos o primos).' };
+      }
+      return { risk: 'low', msg: '✅ Cruce seguro: No se detectó consanguinidad en padres ni abuelos.' };
+    }
+
+    // ==================== 1. DASHBOARD RENDERING ====================
+    function renderDashboard() {
+      const rabbits = appState.rabbits;
+      const active = rabbits.filter(r => r.status === 'Activo');
+      const males = active.filter(r => r.sex === 'Macho').length;
+      const females = active.filter(r => r.sex === 'Hembra').length;
+      let adults = 0, gazapos = 0, births30 = 0;
+
+      const now = new Date();
+      rabbits.forEach(r => {
+        const age = calculateAgeObj(r.birthDate);
+        if (r.status === 'Activo') {
+          if (age.isGazapo) gazapos++; else adults++;
+        }
+        const diffDays = (now - new Date(r.birthDate + 'T12:00:00')) / (1000 * 60 * 60 * 24);
+        if (diffDays >= 0 && diffDays <= 30) births30++;
+      });
+
+      const vetSoon = appState.health.filter(h => {
+        if (!h.nextDate) return false;
+        const diff = (new Date(h.nextDate + 'T12:00:00') - now) / (1000 * 60 * 60 * 24);
+        return diff <= 14;
+      });
+
+      document.getElementById('kpiTotal').textContent = rabbits.length;
+      document.getElementById('kpiActiveSub').textContent = `${active.length} activos`;
+      document.getElementById('sidebarRabbitCount').textContent = `${rabbits.length} reg.`;
+      document.getElementById('kpiSex').textContent = `${males} / ${females}`;
+      document.getElementById('kpiAge').textContent = `${adults} / ${gazapos}`;
+      document.getElementById('kpiBirths').textContent = births30;
+      document.getElementById('kpiVet').textContent = vetSoon.length;
+
+      // Build Alerts
+      const alerts = [];
+      vetSoon.forEach(h => {
+        const r = getRabbitById(h.rabbitId);
+        alerts.push({
+          type: 'vet',
+          text: `Control vet. (${h.type}) para ${r ? rabbitFullName(r) : 'Conejo'} — ${h.nextDate}`,
+          icon: 'fa-syringe text-amber-500'
+        });
+      });
+      appState.matings.filter(m => m.status === 'En gestación').forEach(m => {
+        const diff = Math.ceil((new Date(m.expectedBirth + 'T12:00:00') - now) / (1000 * 60 * 60 * 24));
+        if (diff <= 14) {
+          const fem = getRabbitById(m.femaleId);
+          alerts.push({
+            type: 'birth',
+            text: `Parto estimado de ${fem ? rabbitFullName(fem) : 'Hembra'} el ${m.expectedBirth} (${diff < 0 ? 'atrasado' : 'en ' + diff + ' d'})`,
+            icon: 'fa-baby-carriage text-rose-500'
+          });
+        }
+      });
+      appState.feed.filter(f => Number(f.qty) <= Number(f.minQty)).forEach(f => {
+        alerts.push({
+          type: 'feed',
+          text: `Bajo stock de ${f.name}: quedan ${f.qty} kg (mín. ${f.minQty} kg)`,
+          icon: 'fa-bowl-food text-orange-500'
+        });
+      });
+
+      const badge = document.getElementById('headerAlertBadge');
+      badge.textContent = alerts.length;
+      badge.classList.toggle('hidden', alerts.length === 0);
+      document.getElementById('alertCountText').textContent = `${alerts.length} alerta(s)`;
+
+      const alertsEl = document.getElementById('dashboardAlertsList');
+      alertsEl.innerHTML = alerts.length
+        ? alerts.map(a => `<div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 text-sm"><i class="fa-solid ${a.icon} mt-0.5"></i><span>${a.text}</span></div>`).join('')
+        : '<p class="text-sm text-slate-400 py-4 text-center">No hay alertas pendientes. ¡Todo en orden!</p>';
+
+      const actEl = document.getElementById('dashboardActivityList');
+      actEl.innerHTML = appState.audit.length
+        ? appState.audit.slice(0, 6).map(a => {
+            const dt = new Date(a.ts).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            return `<div class="flex items-start justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 text-sm">
+              <div><strong class="text-navy-900 dark:text-white">${a.action}</strong><p class="text-xs text-slate-500 dark:text-slate-400">${a.detail}</p></div>
+              <span class="text-[11px] text-slate-400 whitespace-nowrap">${dt}</span>
+            </div>`;
+          }).join('')
+        : '<p class="text-sm text-slate-400 py-4 text-center">Sin actividades recientes aún. Registra tu primer conejo para comenzar.</p>';
+
+      renderDashboardCharts();
+    }
+
+    function renderDashboardCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+      const ctx1 = document.getElementById('sexStatusChart');
+      if (ctx1) {
+        if (charts.sexStatus) charts.sexStatus.destroy();
+        const machos = appState.rabbits.filter(r => r.sex === 'Macho' && r.status === 'Activo').length;
+        const hembras = appState.rabbits.filter(r => r.sex === 'Hembra' && r.status === 'Activo').length;
+        const inactivos = appState.rabbits.filter(r => r.status !== 'Activo').length;
+        charts.sexStatus = new Chart(ctx1, {
+          type: 'doughnut',
+          data: {
+            labels: ['Machos Activos', 'Hembras Activas', 'Otros Estados'],
+            datasets: [{
+              data: [machos, hembras, inactivos],
+              backgroundColor: ['#0ea5e9', '#1e3a8a', '#94a3b8'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+          }
+        });
+      }
+
+      const ctx2 = document.getElementById('breedChart');
+      if (ctx2) {
+        if (charts.breed) charts.breed.destroy();
+        const counts = {};
+        appState.rabbits.forEach(r => { counts[r.breed] = (counts[r.breed] || 0) + 1; });
+        charts.breed = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: Object.keys(counts),
+            datasets: [{
+              label: 'Conejos',
+              data: Object.values(counts),
+              backgroundColor: '#38bdf8',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // ==================== 2. RABBITS CRUD ====================
+    function populateBreedFilter() {
+      const sel = document.getElementById('filterBreed');
+      const current = sel.value;
+      const breeds = [...new Set(appState.rabbits.map(r => r.breed))].sort();
+      sel.innerHTML = '<option value="">Raza: Todas</option>' + breeds.map(b => `<option value="${b}">${b}</option>`).join('');
+      sel.value = current;
+    }
+
+    function renderRabbitsTable() {
+      populateBreedFilter();
+      const q = (document.getElementById('rabbitSearch').value || '').toLowerCase().trim();
+      const fSex = document.getElementById('filterSex').value;
+      const fAge = document.getElementById('filterAge').value;
+      const fBreed = document.getElementById('filterBreed').value;
+      const fStatus = document.getElementById('filterStatus').value;
+
+      const list = appState.rabbits.filter(r => {
+        const age = calculateAgeObj(r.birthDate);
+        const matchesQ = !q || rabbitFullName(r).toLowerCase().includes(q) || r.code.includes(q);
+        const matchesSex = !fSex || r.sex === fSex;
+        const matchesAge = !fAge || (fAge === 'Gazapo' ? age.isGazapo : !age.isGazapo);
+        const matchesBreed = !fBreed || r.breed === fBreed;
+        const matchesStatus = !fStatus || r.status === fStatus;
+        return matchesQ && matchesSex && matchesAge && matchesBreed && matchesStatus;
+      });
+
+      const tbody = document.getElementById('rabbitsTableBody');
+      const emptyState = document.getElementById('rabbitsEmptyState');
+      emptyState.classList.toggle('hidden', list.length > 0);
+      if (list.length === 0) {
+        emptyState.innerHTML = appState.rabbits.length === 0
+          ? `<i class="fa-solid fa-paw text-4xl mb-3 opacity-40 text-skybrand-500"></i>
+             <p class="font-semibold text-navy-900 dark:text-white mb-1">Aún no tienes conejos registrados</p>
+             <p class="text-xs text-slate-500 mb-4">Haz clic en el botón para crear tu primera ficha con código único de 8 dígitos.</p>
+             <button onclick="openRabbitModal()" class="px-4 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white text-sm font-semibold shadow"><i class="fa-solid fa-plus mr-1"></i> Registrar Primer Conejo</button>`
+          : `<i class="fa-solid fa-magnifying-glass text-4xl mb-2 opacity-40"></i>
+             <p>No se encontraron conejos con los filtros aplicados.</p>`;
+      }
+      } else {
+        document.getElementById('rabbitModalTitle').textContent = 'Registrar Nuevo Conejo';
+        generateAndSetUniqueCode();
+        document.getElementById('rabbitBirthDate').value = todayISO();
+      }
+      document.getElementById('rabbitModal').classList.remove('hidden');
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('rabbitPhotoData').value = ev.target.result;
+        document.getElementById('rabbitPhotoPreview').src = ev.target.result;
+        document.getElementById('rabbitPhotoPreview').classList.remove('hidden');
+        document.getElementById('rabbitPhotoPlaceholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveRabbit(e) {
+      e.preventDefault();
+      const id = document.getElementById('rabbitId').value;
+      const code = document.getElementById('rabbitCode').value.trim();
+
+      if (!/^\d{8}$/.test(code)) {
+        showToast('El código debe tener exactamente 8 dígitos numéricos.', 'error');
+        return;
+      }
+      if (appState.rabbits.some(r => r.code === code && r.id !== id)) {
+        showToast('Este código de 8 dígitos ya está en uso.', 'error');
+        return;
+      }
+
+      const fatherId = document.getElementById('rabbitFatherSelect').value;
+      const motherId = document.getElementById('rabbitMotherSelect').value;
+      const fatherObj = getRabbitById(fatherId);
+      const motherObj = getRabbitById(motherId);
+
+      const data = {
+        id: id || 'r_' + Date.now(),
+        firstName: document.getElementById('rabbitFirstName').value.trim(),
+        lastName: document.getElementById('rabbitLastName').value.trim(),
+        code,
+        sex: document.getElementById('rabbitSex').value,
+        birthDate: document.getElementById('rabbitBirthDate').value,
+        weight: parseFloat(document.getElementById('rabbitWeight').value),
+        breed: document.getElementById('rabbitBreed').value.trim(),
+        color: document.getElementById('rabbitColor').value.trim(),
+        status: document.getElementById('rabbitStatus').value,
+        photo: document.getElementById('rabbitPhotoData').value.trim(),
+        fatherId,
+        fatherName: fatherObj ? rabbitFullName(fatherObj) : document.getElementById('rabbitFatherManual').value.trim(),
+        motherId,
+        motherName: motherObj ? rabbitFullName(motherObj) : document.getElementById('rabbitMotherManual').value.trim(),
+        notes: document.getElementById('rabbitNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.rabbits.findIndex(r => r.id === id);
+        if (idx >= 0) appState.rabbits[idx] = data;
+        logAudit('Conejo editado', `${rabbitFullName(data)} (${data.code})`);
+        showToast('Ficha actualizada correctamente.');
+      } else {
+        appState.rabbits.push(data);
+        appState.weights.push({ id: 'w_' + Date.now(), rabbitId: data.id, date: todayISO(), weight: data.weight });
+        logAudit('Conejo registrado', `${rabbitFullName(data)} (${data.code})`);
+        showToast('Conejo registrado exitosamente.');
+      }
+      saveState();
+      closeModal('rabbitModal');
+      refreshAllViews();
+    }
+
+    function deleteRabbit(id) {
+      const r = getRabbitById(id);
+      if (!r) return;
+      openConfirm('Eliminar Conejo', `¿Deseas eliminar definitivamente a ${rabbitFullName(r)} (${r.code})?`, () => {
+        appState.rabbits = appState.rabbits.filter(x => x.id !== id);
+        logAudit('Conejo eliminado', `${rabbitFullName(r)} (${r.code})`);
+        saveState();
+        refreshAllViews();
+        showToast('Registro eliminado.', 'info');
+      });
+    }
+
+    function viewRabbitDetail(id) {
+      const r = getRabbitById(id);
+      if (!r) return;
+      const age = calculateAgeObj(r.birthDate);
+      const html = `
+        <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+          ${avatarHtml(r, 'w-28 h-28')}
+          <div class="flex-1 text-center sm:text-left space-y-1">
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-navy-700 text-white">ID: ${r.code}</span>
+            <h4 class="text-2xl font-extrabold text-navy-900 dark:text-white pt-1">${rabbitFullName(r)}</h4>
+            <p class="text-sm text-slate-500">${r.breed} • ${r.color} • ${r.sex}</p>
+            <p class="text-sm font-semibold text-skybrand-600 dark:text-skybrand-400">Estado: ${r.status}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm pt-2">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><span class="text-xs text-slate-400 block">Nacimiento</span><strong>${r.birthDate}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><span class="text-xs text-slate-400 block">Edad</span><strong>${age.text}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><span class="text-xs text-slate-400 block">Peso Actual</span><strong>${Number(r.weight).toFixed(2)} kg</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><span class="text-xs text-slate-400 block">Categoría</span><strong>${age.isGazapo ? 'Gazapo' : 'Adulto'}</strong></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><span class="text-xs text-slate-400 block">Padre</span><strong>${r.fatherName || 'No registrado'}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><span class="text-xs text-slate-400 block">Madre</span><strong>${r.motherName || 'No registrado'}</strong></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm">
+          <span class="text-xs text-slate-400 block mb-1">Observaciones</span>
+          <p>${r.notes || 'Sin observaciones registradas.'}</p>
+        </div>
+      `;
+      document.getElementById('rabbitDetailBody').innerHTML = html;
+      document.getElementById('printRabbitBtn').onclick = () => printContent(`<div style="font-family:Inter,sans-serif;"><h2 style="color:#1e3a8a;border-bottom:2px solid #0ea5e9;padding-bottom:8px;">REGISTRO DE IDENTIFICACIÓN CONEJIL — FICHA INDIVIDUAL</h2>${html}</div>`);
+      document.getElementById('rabbitDetailModal').classList.remove('hidden');
+    }
+
+    function printContent(html) {
+      const area = document.getElementById('printArea');
+      area.innerHTML = html;
+      area.classList.remove('hidden');
+      window.print();
+      setTimeout(() => { area.classList.add('hidden'); area.innerHTML = ''; }, 500);
+    }
+
+    // ==================== 3. GENEALOGÍA ====================
+    function populateGenealogySelectors() {
+      const sel = document.getElementById('genealogySelect');
+      const prev = sel.value;
+      sel.innerHTML = appState.rabbits.map(r => `<option value="${r.id}">${rabbitFullName(r)} (${r.code})</option>`).join('');
+      if (prev && appState.rabbits.some(r => r.id === prev)) sel.value = prev;
+
+      const males = appState.rabbits.filter(r => r.sex === 'Macho');
+      const females = appState.rabbits.filter(r => r.sex === 'Hembra');
+      document.getElementById('checkMaleSelect').innerHTML = males.map(m => `<option value="${m.id}">${rabbitFullName(m)}</option>`).join('');
+      document.getElementById('checkFemaleSelect').innerHTML = females.map(f => `<option value="${f.id}">${rabbitFullName(f)}</option>`).join('');
+    }
+
+    function renderGenealogyTree() {
+      const id = document.getElementById('genealogySelect').value;
+      const r = getRabbitById(id);
+      const container = document.getElementById('genealogyTreeContainer');
+      if (!r) { container.innerHTML = '<p class="text-slate-400 text-sm">Registra conejos para ver su genealogía.</p>'; return; }
+
+      const father = getRabbitById(r.fatherId);
+      const mother = getRabbitById(r.motherId);
+      const gpPatM = father ? getRabbitById(father.fatherId) : null;
+      const gpPatF = father ? getRabbitById(father.motherId) : null;
+      const gpMatM = mother ? getRabbitById(mother.fatherId) : null;
+      const gpMatF = mother ? getRabbitById(mother.motherId) : null;
+
+      const siblings = appState.rabbits.filter(x => x.id !== r.id && ((r.fatherId && x.fatherId === r.fatherId) || (r.motherId && x.motherId === r.motherId)));
+      const children = appState.rabbits.filter(x => x.fatherId === r.id || x.motherId === r.id);
+
+      const nodeCard = (obj, label, fallback = 'Desconocido', colorClass = 'border-slate-200 dark:border-slate-700') => `
+        <div class="tree-card p-2.5 rounded-xl border ${colorClass} bg-slate-50 dark:bg-slate-900 text-center min-w-[130px]">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">${label}</span>
+          <strong class="text-xs text-navy-900 dark:text-white block truncate">${obj ? rabbitFullName(obj) : fallback}</strong>
+          ${obj ? `<span class="text-[10px] font-mono text-skybrand-500">${obj.code}</span>` : ''}
+        </div>`;
+
+      container.innerHTML = `
+        <div class="space-y-4 min-w-[560px]">
+          <div class="text-center">
+            <p class="text-[11px] font-semibold uppercase text-slate-400 mb-1">Abuelos</p>
+            <div class="grid grid-cols-4 gap-2">
+              ${nodeCard(gpPatM, 'Abuelo Pat.')}
+              ${nodeCard(gpPatF, 'Abuela Pat.')}
+              ${nodeCard(gpMatM, 'Abuelo Mat.')}
+              ${nodeCard(gpMatF, 'Abuela Mat.')}
+            </div>
+          </div>
+          <div class="text-center">
+            <p class="text-[11px] font-semibold uppercase text-slate-400 mb-1">Padres</p>
+            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+              ${nodeCard(father, 'Padre', r.fatherName || 'Desconocido', 'border-skybrand-400')}
+              ${nodeCard(mother, 'Madre', r.motherName || 'Desconocido', 'border-pink-400')}
+            </div>
+          </div>
+          <div class="max-w-xs mx-auto">
+            ${nodeCard(r, 'Ejemplar Seleccionado', '', 'border-2 border-navy-700 dark:border-skybrand-400 shadow')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 mb-2">Hermanos (${siblings.length})</p>
+              <div class="flex flex-wrap gap-1.5">${siblings.length ? siblings.map(s => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-medium">${rabbitFullName(s)}</span>`).join('') : '<span class="text-xs text-slate-400">Sin registros</span>'}</div>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 mb-2">Descendientes (${children.length})</p>
+              <div class="flex flex-wrap gap-1.5">${children.length ? children.map(c => `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-medium">${rabbitFullName(c)}</span>`).join('') : '<span class="text-xs text-slate-400">Sin registros</span>'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runInbreedingCheckUI() {
+      const mId = document.getElementById('checkMaleSelect').value;
+      const fId = document.getElementById('checkFemaleSelect').value;
+      const res = checkInbreeding(mId, fId);
+      const colors = {
+        high: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-900/30 dark:text-rose-300',
+        medium: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/30 dark:text-amber-300',
+        low: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300',
+        none: 'bg-slate-100 text-slate-600'
+      };
+      document.getElementById('inbreedingResultBox').innerHTML = `<div class="p-3.5 rounded-xl border text-sm font-medium ${colors[res.risk]}">${res.msg}</div>`;
+    }
+
+    // ==================== 4. REPRODUCCIÓN ====================
+    function renderReproduction() {
+      const tbody = document.getElementById('reproductionTableBody');
+      if (appState.matings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">
+          <i class="fa-solid fa-heart-pulse text-3xl mb-2 opacity-40 block"></i>
+          No hay emparejamientos ni camadas registradas.
+        </td></tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.matings.map(m => {
+        const male = getRabbitById(m.maleId);
+        const female = getRabbitById(m.femaleId);
+        const statusColor = m.status === 'Nacida' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : (m.status === 'En gestación' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-slate-200 text-slate-700');
+        const litterText = m.litter ? `${m.litter.alive}/${m.litter.total} vivos (${m.litter.males}M / ${m.litter.females}H)` : '-';
+        return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <td class="px-4 py-3 font-medium">${male ? rabbitFullName(male) : 'Macho'} × ${female ? rabbitFullName(female) : 'Hembra'}</td>
+          <td class="px-4 py-3">${m.matingDate}</td>
+          <td class="px-4 py-3 font-semibold text-skybrand-600 dark:text-skybrand-400">${m.expectedBirth}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}">${m.status}</span></td>
+          <td class="px-4 py-3 text-xs">${litterText}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            ${m.status === 'En gestación' ? `<button onclick="openLitterModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold mr-1">Registrar Parto</button>` : ''}
+            <button onclick="deleteMating('${m.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openMatingModal() {
+      const males = appState.rabbits.filter(r => r.sex === 'Macho' && r.status === 'Activo');
+      const females = appState.rabbits.filter(r => r.sex === 'Hembra' && r.status === 'Activo');
+      document.getElementById('matingMale').innerHTML = males.map(m => `<option value="${m.id}">${rabbitFullName(m)}</option>`).join('');
+      document.getElementById('matingFemale').innerHTML = females.map(f => `<option value="${f.id}">${rabbitFullName(f)}</option>`).join('');
+      document.getElementById('matingDate').value = todayISO();
+      updateExpectedBirth();
+      previewMatingInbreeding();
+      document.getElementById('matingModal').classList.remove('hidden');
+    }
+
+    function updateExpectedBirth() {
+      const dt = document.getElementById('matingDate').value;
+      document.getElementById('expectedBirthPreview').textContent = dt ? addDaysISO(dt, 31) : '-';
+    }
+
+    function previewMatingInbreeding() {
+      const res = checkInbreeding(document.getElementById('matingMale').value, document.getElementById('matingFemale').value);
+      const colors = { high: 'bg-rose-100 text-rose-700', medium: 'bg-amber-100 text-amber-700', low: 'bg-emerald-100 text-emerald-700', none: '' };
+      document.getElementById('matingInbreedingAlert').innerHTML = res.msg ? `<div class="p-2.5 rounded-xl text-xs font-semibold ${colors[res.risk]}">${res.msg}</div>` : '';
+    }
+
+    function saveMating(e) {
+      e.preventDefault();
+      const maleId = document.getElementById('matingMale').value;
+      const femaleId = document.getElementById('matingFemale').value;
+      const matingDate = document.getElementById('matingDate').value;
+      appState.matings.unshift({
+        id: 'm_' + Date.now(), maleId, femaleId, matingDate,
+        expectedBirth: addDaysISO(matingDate, 31), status: 'En gestación', litter: null
+      });
+      logAudit('Emparejamiento registrado', `Monta el ${matingDate}`);
+      saveState();
+      closeModal('matingModal');
+      refreshAllViews();
+      showToast('Emparejamiento registrado.');
+    }
+
+    function openLitterModal(matingId) {
+      document.getElementById('litterMatingId').value = matingId;
+      document.getElementById('litterDate').value = todayISO();
+      document.getElementById('litterTotal').value = '';
+      document.getElementById('litterAlive').value = '';
+      document.getElementById('litterMales').value = '';
+      document.getElementById('litterFemales').value = '';
+      document.getElementById('litterModal').classList.remove('hidden');
+    }
+
+    function saveLitter(e) {
+      e.preventDefault();
+      const id = document.getElementById('litterMatingId').value;
+      const m = appState.matings.find(x => x.id === id);
+      if (!m) return;
+      const date = document.getElementById('litterDate').value;
+      const total = parseInt(document.getElementById('litterTotal').value, 10);
+      const alive = parseInt(document.getElementById('litterAlive').value, 10);
+      const males = parseInt(document.getElementById('litterMales').value, 10);
+      const females = parseInt(document.getElementById('litterFemales').value, 10);
+      m.status = 'Nacida';
+      m.litter = { date, total, alive, males, females, dead: Math.max(0, total - alive) };
+
+      if (document.getElementById('autoCreateKits').checked && alive > 0) {
+        const father = getRabbitById(m.maleId);
+        const mother = getRabbitById(m.femaleId);
+        let mLeft = males;
+        for (let i = 1; i <= alive; i++) {
+          const isMale = mLeft > 0;
+          if (isMale) mLeft--;
+          appState.rabbits.push({
+            id: 'r_kit_' + Date.now() + '_' + i,
+            firstName: `Gazapo ${i}`,
+            lastName: father ? father.lastName : 'Camada',
+            code: generateUnique8DigitCode(),
+            sex: isMale ? 'Macho' : 'Hembra',
+            birthDate: date,
+            weight: 0.12,
+            breed: mother ? mother.breed : 'Mestizo',
+            color: mother ? mother.color : 'Varios',
+            status: 'Activo',
+            photo: '',
+            fatherId: father ? father.id : '',
+            fatherName: father ? rabbitFullName(father) : '',
+            motherId: mother ? mother.id : '',
+            motherName: mother ? rabbitFullName(mother) : '',
+            notes: `Generado automáticamente de camada del ${date}.`
+          });
+        }
+      }
+      logAudit('Camada registrada', `${alive}/${total} gazapos nacidos el ${date}`);
+      saveState();
+      closeModal('litterModal');
+      refreshAllViews();
+      showToast('Camada registrada correctamente.');
+    }
+
+    function deleteMating(id) {
+      openConfirm('Eliminar Emparejamiento', '¿Eliminar este registro reproductivo?', () => {
+        appState.matings = appState.matings.filter(m => m.id !== id);
+        saveState();
+        refreshAllViews();
+      });
+    }
+
+    // ==================== 5. SALUD Y VETERINARIA ====================
+    function renderHealth() {
+      const tbody = document.getElementById('healthTableBody');
+      if (appState.health.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">
+          <i class="fa-solid fa-stethoscope text-3xl mb-2 opacity-40 block"></i>
+          No hay registros veterinarios todavía.
+        </td></tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.health.map(h => {
+        const r = getRabbitById(h.rabbitId);
+        return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <td class="px-4 py-3 font-medium">${r ? rabbitFullName(r) : 'Eliminado'}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-skybrand-100 text-skybrand-700 dark:bg-skybrand-900/40 dark:text-skybrand-300">${h.type}</span></td>
+          <td class="px-4 py-3">${h.medication}</td>
+          <td class="px-4 py-3">${h.date}</td>
+          <td class="px-4 py-3 font-semibold ${h.nextDate ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}">${h.nextDate || '-'}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="deleteHealth('${h.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openHealthModal() {
+      document.getElementById('healthRabbit').innerHTML = appState.rabbits.map(r => `<option value="${r.id}">${rabbitFullName(r)} (${r.code})</option>`).join('');
+      document.getElementById('healthDate').value = todayISO();
+      document.getElementById('healthNextDate').value = '';
+      document.getElementById('healthMedication').value = '';
+      document.getElementById('healthModal').classList.remove('hidden');
+    }
+
+    function saveHealthRecord(e) {
+      e.preventDefault();
+      const rec = {
+        id: 'h_' + Date.now(),
+        rabbitId: document.getElementById('healthRabbit').value,
+        type: document.getElementById('healthType').value,
+        medication: document.getElementById('healthMedication').value.trim(),
+        date: document.getElementById('healthDate').value,
+        nextDate: document.getElementById('healthNextDate').value
+      };
+      appState.health.unshift(rec);
+      logAudit('Registro veterinario', `${rec.type}: ${rec.medication}`);
+      saveState();
+      closeModal('healthModal');
+      refreshAllViews();
+      showToast('Registro veterinario guardado.');
+    }
+
+    function deleteHealth(id) {
+      openConfirm('Eliminar Registro Médico', '¿Eliminar este registro del historial?', () => {
+        appState.health = appState.health.filter(h => h.id !== id);
+        saveState();
+        refreshAllViews();
+      });
+    }
+
+    // ==================== 6. ALIMENTACIÓN Y PESO ====================
+    function renderFeeding() {
+      const grid = document.getElementById('feedInventoryGrid');
+      grid.innerHTML = appState.feed.length
+        ? appState.feed.map(f => {
+            const low = Number(f.qty) <= Number(f.minQty);
+            return `<div class="p-4 rounded-2xl border ${low ? 'border-rose-300 bg-rose-50/50 dark:bg-rose-900/10' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900'} space-y-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h4 class="font-bold text-navy-900 dark:text-white">${f.name}</h4>
+                  <span class="text-xs text-slate-500">${f.type}</span>
+                </div>
+                ${low ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">BAJO STOCK</span>' : ''}
+              </div>
+              <div class="text-2xl font-extrabold text-navy-900 dark:text-white">${Number(f.qty).toFixed(1)} kg <span class="text-xs font-normal text-slate-400">(mín. ${f.minQty} kg)</span></div>
+              <div class="flex gap-2">
+                <button onclick="adjustFeed('${f.id}', -1)" class="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">-1 kg consumo</button>
+                <button onclick="adjustFeed('${f.id}', 5)" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+5 kg recarga</button>
+                <button onclick="deleteFeed('${f.id}')" class="px-2.5 py-1.5 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30"><i class="fa-solid fa-trash text-xs"></i></button>
+              </div>
+            </div>`;
+          }).join('')
+        : `<div class="col-span-full py-8 text-center text-slate-400 text-sm">
+             <i class="fa-solid fa-bowl-food text-3xl mb-2 opacity-40 block"></i>
+             El inventario de alimentos está vacío. Agrega tu primer alimento.
+           </div>`;
+
+      const wSel = document.getElementById('weightRabbitSelect');
+      const prev = wSel.value;
+      wSel.innerHTML = appState.rabbits.map(r => `<option value="${r.id}">${rabbitFullName(r)}</option>`).join('');
+      if (prev && appState.rabbits.some(r => r.id === prev)) wSel.value = prev;
+      if (!document.getElementById('weightDateInput').value) document.getElementById('weightDateInput').value = todayISO();
+      renderWeightChart();
+    }
+
+    function openFeedModal() {
+      document.getElementById('feedName').value = '';
+      document.getElementById('feedQty').value = '';
+      document.getElementById('feedMin').value = '5';
+      document.getElementById('feedModal').classList.remove('hidden');
+    }
+
+    function saveFeed(e) {
+      e.preventDefault();
+      appState.feed.push({
+        id: 'f_' + Date.now(),
+        name: document.getElementById('feedName').value.trim(),
+        type: document.getElementById('feedType').value,
+        qty: parseFloat(document.getElementById('feedQty').value),
+        minQty: parseFloat(document.getElementById('feedMin').value)
+      });
+      logAudit('Alimento agregado', document.getElementById('feedName').value.trim());
+      saveState();
+      closeModal('feedModal');
+      refreshAllViews();
+      showToast('Alimento agregado al inventario.');
+    }
+
+    function adjustFeed(id, delta) {
+      const f = appState.feed.find(x => x.id === id);
+      if (!f) return;
+      f.qty = Math.max(0, Number((Number(f.qty) + delta).toFixed(2)));
+      saveState();
+      refreshAllViews();
+    }
+
+    function deleteFeed(id) {
+      openConfirm('Eliminar Alimento', '¿Eliminar este producto del inventario?', () => {
+        appState.feed = appState.feed.filter(x => x.id !== id);
+        saveState();
+        refreshAllViews();
+      });
+    }
+
+    function saveWeightRecord(e) {
+      e.preventDefault();
+      const rabbitId = document.getElementById('weightRabbitSelect').value;
+      const weight = parseFloat(document.getElementById('weightValueInput').value);
+      const date = document.getElementById('weightDateInput').value;
+      appState.weights.push({ id: 'w_' + Date.now(), rabbitId, date, weight });
+      const r = getRabbitById(rabbitId);
+      if (r) r.weight = weight;
+      logAudit('Peso registrado', `${r ? rabbitFullName(r) : ''}: ${weight} kg (${date})`);
+      saveState();
+      document.getElementById('weightValueInput').value = '';
+      refreshAllViews();
+      showToast('Peso registrado y actualizado.');
+    }
+
+    function renderWeightChart() {
+      const ctx = document.getElementById('weightGrowthChart');
+      if (!ctx) return;
+      if (charts.weight) charts.weight.destroy();
+      const rabbitId = document.getElementById('weightRabbitSelect').value;
+      const records = appState.weights.filter(w => w.rabbitId === rabbitId).sort((a, b) => a.date.localeCompare(b.date));
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+
+      charts.weight = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: records.map(r => r.date),
+          datasets: [{
+            label: 'Peso (kg)',
+            data: records.map(r => r.weight),
+            borderColor: '#0ea5e9',
+            backgroundColor: 'rgba(14,165,233,0.15)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, ticks: { color: textColor } },
+            x: { ticks: { color: textColor } }
+          },
+          plugins: { legend: { labels: { color: textColor } } }
+        }
+      });
+    }
+
+    // ==================== 7. CALENDARIO, RECORDATORIOS & HERRAMIENTAS ====================
+    function changeCalendarMonth(delta) {
+      calendarDate.setMonth(calendarDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const events = {};
+      const addEv = (dateStr, color, title) => {
+        if (!dateStr) return;
+        events[dateStr] = events[dateStr] || [];
+        events[dateStr].push({ color, title });
+      };
+
+      appState.matings.filter(m => m.status === 'En gestación').forEach(m => addEv(m.expectedBirth, 'bg-rose-500', 'Parto estimado'));
+      appState.health.forEach(h => { if (h.nextDate) addEv(h.nextDate, 'bg-amber-500', `Vet: ${h.type}`); });
+      appState.reminders.filter(r => !r.done).forEach(r => addEv(r.date, 'bg-skybrand-500', r.text));
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = iso === todayISO();
+        const evs = events[iso] || [];
+        cells += `<div class="min-h-[60px] p-1.5 rounded-xl border ${isToday ? 'border-skybrand-500 bg-skybrand-50/50 dark:bg-skybrand-900/20' : 'border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50'} flex flex-col justify-between">
+          <span class="text-xs font-semibold ${isToday ? 'text-skybrand-600 dark:text-skybrand-400' : ''}">${d}</span>
+          <div class="flex flex-wrap gap-1">${evs.map(e => `<span title="${e.title}" class="w-2.5 h-2.5 rounded-full ${e.color}"></span>`).join('')}</div>
+        </div>`;
+      }
+      document.getElementById('calendarGrid').innerHTML = cells;
+
+      // Reminders List
+      document.getElementById('remindersList').innerHTML = appState.reminders.map(r => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer flex-1">
+            <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleReminder('${r.id}')" class="rounded text-skybrand-500">
+            <span class="${r.done ? 'line-through text-slate-400' : ''}"><strong>${r.date}:</strong> ${r.text}</span>
+          </label>
+          <button onclick="deleteReminder('${r.id}')" class="text-rose-500 px-1"><i class="fa-solid fa-xmark"></i></button>
+        </div>`).join('');
+
+      // Audit Table
+      document.getElementById('auditTableBody').innerHTML = appState.audit.map(a => `
+        <tr>
+          <td class="px-3 py-2 text-xs text-slate-400 whitespace-nowrap">${new Date(a.ts).toLocaleString('es-ES')}</td>
+          <td class="px-3 py-2 font-semibold text-xs">${a.action}</td>
+          <td class="px-3 py-2 text-xs">${a.detail}</td>
+        </tr>`).join('');
+    }
+
+    function addReminder(e) {
+      e.preventDefault();
+      appState.reminders.unshift({
+        id: 'rem_' + Date.now(),
+        text: document.getElementById('reminderText').value.trim(),
+        date: document.getElementById('reminderDate').value,
+        done: false
+      });
+      document.getElementById('reminderText').value = '';
+      saveState();
+      renderCalendar();
+      showToast('Recordatorio añadido.');
+    }
+
+    function toggleReminder(id) {
+      const r = appState.reminders.find(x => x.id === id);
+      if (r) r.done = !r.done;
+      saveState();
+      renderCalendar();
+    }
+
+    function deleteReminder(id) {
+      appState.reminders = appState.reminders.filter(x => x.id !== id);
+      saveState();
+      renderCalendar();
+    }
+
+    // Export / Import
+    function exportCSV() {
+      const headers = ['Código','Nombres','Apellidos','Sexo','Nacimiento','Raza','Color','Peso(kg)','Estado','Padre','Madre'];
+      const rows = appState.rabbits.map(r => [r.code, r.firstName, r.lastName, r.sex, r.birthDate, r.breed, r.color, r.weight, r.status, r.fatherName || '', r.motherName || '']);
+      const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `registro_conejil_${todayISO()}.csv`;
+      a.click();
+      showToast('CSV exportado correctamente.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `respaldo_conejil_${todayISO()}.json`;
+      a.click();
+      showToast('Copia de seguridad JSON descargada.');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.rabbits)) throw new Error('Formato inválido');
+          appState = parsed;
+          logAudit('Respaldo importado', `Se restauraron ${appState.rabbits.length} conejos.`);
+          saveState();
+          refreshAllViews();
+          showToast('Copia de seguridad restaurada.');
+        } catch (err) {
+          showToast('El archivo JSON no es válido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function printStatisticalReport() {
+      const total = appState.rabbits.length;
+      const activos = appState.rabbits.filter(r => r.status === 'Activo').length;
+      const machos = appState.rabbits.filter(r => r.sex === 'Macho').length;
+      const hembras = appState.rabbits.filter(r => r.sex === 'Hembra').length;
+      const html = `
+        <div style="font-family:Inter,sans-serif;">
+          <h2 style="color:#1e3a8a;border-bottom:2px solid #0ea5e9;padding-bottom:8px;">REPORTE ESTADÍSTICO — REGISTRO CONEJIL</h2>
+          <p>Fecha: ${todayISO()}</p>
+          <p><strong>Total Registrados:</strong> ${total} | <strong>Activos:</strong> ${activos} | <strong>Machos:</strong> ${machos} | <strong>Hembras:</strong> ${hembras}</p>
+          <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;">
+            <tr style="background:#f1f5f9;"><th>Código</th><th>Nombre</th><th>Sexo</th><th>Raza</th><th>Peso</th><th>Estado</th></tr>
+            ${appState.rabbits.map(r => `<tr><td>${r.code}</td><td>${rabbitFullName(r)}</td><td>${r.sex}</td><td>${r.breed}</td><td>${r.weight} kg</td><td>${r.status}</td></tr>`).join('')}
+          </table>
+        </div>`;
+      printContent(html);
+    }
+
+    function resetAllDataPrompt() {
+      openConfirm('Vaciar Todos los Datos', 'Se eliminarán todos los conejos, camadas, registros veterinarios, alimentos, pesos, recordatorios e historial. Esta acción no se puede deshacer.', () => {
+        appState = getEmptyData();
+        saveState();
+        refreshAllViews();
+        showToast('Todos los datos fueron eliminados. Sistema vacío.', 'info');
+      });
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      renderRabbitsTable();
+      populateGenealogySelectors();
+      renderGenealogyTree();
+      renderReproduction();
+      renderHealth();
+      renderFeeding();
+      renderCalendar();
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applySavedTheme();
+      loadState();
+      document.getElementById('reminderDate').value = todayISO();
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
